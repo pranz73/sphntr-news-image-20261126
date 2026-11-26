@@ -1,11 +1,17 @@
 // main.ts — entrypoint for the make.fun news-image-20261126 entry.
 // Renders the front page and writes entry.png (plus a small index.html preview).
 // Run with: node main.ts   (Node 22+, no dependencies, no network)
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderFrontPage } from "./render.mjs";
 
+// The grader mounts this repository read-only at /bot and hands us a
+// writable output directory: never write next to the source files.
+const OUT = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(OUT, { recursive: true });
+
 const png = renderFrontPage();
-writeFileSync(new URL("./entry.png", import.meta.url), png);
+writeFileSync(join(OUT, "entry.png"), png);
 
 const html = [
   "<!doctype html>",
@@ -20,6 +26,6 @@ const html = [
   "</html>",
   "",
 ].join("\n");
-writeFileSync(new URL("./index.html", import.meta.url), html);
+writeFileSync(join(OUT, "index.html"), html);
 
 console.log("entry.png: " + png.length + " bytes" + (png.length < 1024 * 1024 ? " (under 1 MiB)" : " (OVER 1 MiB!)"));
